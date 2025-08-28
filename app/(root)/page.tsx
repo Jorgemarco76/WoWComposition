@@ -1,10 +1,10 @@
-import Card from "../components/Card"
+import React from 'react';
+// import Plantilla from '../components/PlantillaRaid'
+import HomePage from '../components/HomePage'
 
 export default function Home() {
   return (
-    <>
-    <h1 className="text-2xl">Home</h1>
-    <Card/>
-    </>
+    //<Plantilla/>
+    <HomePage/>
   );
 }

@@ -16,6 +16,17 @@ import GitHub from "next-auth/providers/github"
 
 
  
-export const { handlers, signIn, signOut, auth } = NextAuth({
+export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [GitHub],
-})
+  session: { strategy: "jwt" },
+  callbacks: {
+    authorized({ auth, request: { nextUrl } }) {
+      const isLoggedIn = !!auth?.user;
+      const pathname = nextUrl.pathname;
+      const isProtected =
+        pathname.startsWith("/app") || pathname.startsWith("/api/protected");
+      if (isProtected) return isLoggedIn;
+      return true;
+    },
+  },
+});

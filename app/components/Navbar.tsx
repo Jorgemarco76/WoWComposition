@@ -1,35 +1,37 @@
 import { auth, signIn, signOut } from "@/auth";
-import Image from "next/image";
-import Link from "next/link";
 
 const Navbar = async () => {
     const session = await auth()
 
     return ( 
-        <header className="px-5 py-3 bg-white shadow-sm font-work-sans">
-            <nav className="flex justify-between items-center">
-                <Link href="/">
-                    <Image src="/images/logo.png" alt="logo" width={144} height={30}/>
-                </Link>
+        <nav className="flex justify-between items-center px-6 py-4 bg-gray-800 shadow-md">
+                <div className="flex items-center gap-8">
+                  <div className="flex items-center gap-4">
+                    <span className="text-xl font-semibold text-gray-300"> <a href="/">WoW Comp Tool</a></span>
+                  </div>
+                  {session && session?.user ? (
+                  <ul className="flex gap-4 text-gray-300">
+                    <li className="hover:text-white cursor-pointer">Tus composiciones</li>
+                    <li className="hover:text-white cursor-pointer"> <a target="_blank" href="https://www.wowhead.com/blue-tracker">WoWHead</a> </li>
+                  </ul>
+                  ):(
+                  <ul className="flex gap-4 text-gray-300">
+                    <li className="hover:text-white cursor-pointer">Opción1</li>
+                    <li className="hover:text-white cursor-pointer"> <a target="_blank" href="https://www.wowhead.com/blue-tracker">WoWHead</a> </li>
+                  </ul>
+                  )}
+                </div>
 
                 <div className="flex items-center gap-5 text-black">
                     {session && session?.user ? (
                         <>
-                            <Link href="/startup/create">
-                                <span>SignIn</span>
-                            </Link>
-
                             <form action={async () => {
                                 "use server";
 
                                 await signOut({redirectTo: "/"})
                                 }}>
-                                <button type="submit" >Logout</button>
+                                <button type="submit" className="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-4 py-2 rounded">Logout</button>
                             </form>
-
-                            {/* <Link href={`/session/${session?.id}`}>
-                            <span>{session?.user?.name}</span>
-                            </Link> */}
                         </>
                     ) : (
                         <form action={async () => {
@@ -38,14 +40,13 @@ const Navbar = async () => {
 
                             await signIn('github')
                             }}>
-                            <button type="submit">
+                            <button type="submit" className="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-4 py-2 rounded">
                                 LogIn
                             </button>
                         </form>
                     )}
                 </div>
             </nav>
-        </header>
      );
 }
  
