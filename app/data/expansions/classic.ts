@@ -232,17 +232,95 @@ export const classic: ExpansionData = {
     Protection: ["AttackPower10", "WeakenedArmor12", "WeakenedBlows10"]
   }
 },
-classes: {
-DeathKnight: ["Blood", "Frost", "Unholy"],
-Druid: ["Balance", "Feral", "Guardian", "Restoration"],
-Hunter: ["Beast Mastery", "Marksmanship", "Survival"],
-Mage: ["Arcane", "Fire", "Frost"],
-Monk: ["Brewmaster", "Mistweaver", "Windwalker"],
-Paladin: ["Holy", "Protection", "Retribution"],
-Priest: ["Discipline", "Holy", "Shadow"],
-Rogue: ["Assassination", "Combat", "Subtlety"],
-Shaman: ["Elemental", "Enhancement", "Restoration"],
-Warlock: ["Affliction", "Demonology", "Destruction"],
-Warrior: ["Arms", "Fury", "Protection"]
-}
+    classes: {
+        DeathKnight: {
+            color: "#C41E3A",
+            specs: [
+                { name: "Blood", iconId: "spell_deathknight_bloodpresence" },
+                { name: "Frost", iconId: "spell_deathknight_frostpresence" },
+                { name: "Unholy", iconId: "spell_deathknight_unholypresence" },
+            ],
+        },
+        Druid: {
+            color: "#FF7C0A",
+            specs: [
+                { name: "Balance", iconId: "spell_nature_starfall" },
+                { name: "Feral", iconId: "ability_druid_catform" },
+                { name: "Guardian", iconId: "ability_racial_bearform" },
+                { name: "Restoration", iconId: "spell_nature_healingtouch" },
+            ],
+        },
+        Hunter: {
+            color: "#AAD372",
+            specs: [
+                { name: "Beast Mastery", iconId: "ability_hunter_bestialdiscipline" },
+                { name: "Marksmanship", iconId: "ability_hunter_focusedaim" },
+                { name: "Survival", iconId: "ability_hunter_camouflage" },
+            ],
+        },
+        Mage: {
+            color: "#3FC7EB",
+            specs: [
+                { name: "Arcane", iconId: "spell_holy_magicalsentry" },
+                { name: "Fire", iconId: "spell_fire_firebolt02" },
+                { name: "Frost", iconId: "spell_frost_frostbolt02" },
+            ],
+        },
+        Monk: {
+            color: "#00FF96",
+            specs: [
+                { name: "Brewmaster", iconId: "spell_monk_brewmaster_spec" },
+                { name: "Mistweaver", iconId: "spell_monk_mistweaver_spec" },
+                { name: "Windwalker", iconId: "spell_monk_windwalker_spec" },
+            ],
+        },
+        Paladin: {
+            color: "#F48CBA",
+            specs: [
+                { name: "Holy", iconId: "spell_holy_holybolt" },
+                { name: "Protection", iconId: "ability_paladin_shieldofthetemplar" },
+                { name: "Retribution", iconId: "spell_holy_auraoflight" },
+            ],
+        },
+        Priest: {
+            color: "#FFFFFF",
+            specs: [
+                { name: "Discipline", iconId: "spell_holy_powerwordshield" },
+                { name: "Holy", iconId: "spell_holy_guardianspirit" },
+                { name: "Shadow", iconId: "spell_shadow_shadowwordpain" },
+            ],
+        },
+        Rogue: {
+            color: "#FFF468",
+            specs: [
+                { name: "Assassination", iconId: "ability_rogue_eviscerate" },
+                { name: "Combat", iconId: "ability_backstab" },
+                { name: "Subtlety", iconId: "ability_stealth" },
+            ],
+        },
+        Shaman: {
+            color: "#0070DD",
+            specs: [
+                { name: "Elemental", iconId: "spell_nature_lightning" },
+                { name: "Enhancement", iconId: "spell_shaman_improvedstormstrike" },
+                { name: "Restoration", iconId: "spell_nature_magicimmunity" },
+            ],
+        },
+        Warlock: {
+            color: "#8788EE",
+            specs: [
+                { name: "Affliction", iconId: "spell_shadow_deathcoil" },
+                { name: "Demonology", iconId: "spell_shadow_metamorphosis" },
+                { name: "Destruction", iconId: "spell_shadow_rainoffire" },
+            ],
+        },
+        Warrior: {
+            color: "#C69B6D",
+            specs: [
+                { name: "Arms", iconId: "ability_warrior_savageblow" },
+                { name: "Fury", iconId: "ability_warrior_innerrage" },
+                { name: "Protection", iconId: "ability_warrior_defensivestance" },
+            ],
+        },
+    }
 };

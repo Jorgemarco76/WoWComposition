@@ -1,4 +1,5 @@
 import { auth, signIn, signOut } from "@/auth";
+import Link from "next/link";
 
 const Navbar = async () => {
     const session = await auth()
@@ -7,16 +8,20 @@ const Navbar = async () => {
         <nav className="flex justify-between items-center px-6 py-4 bg-gray-800 shadow-md">
                 <div className="flex items-center gap-8">
                   <div className="flex items-center gap-4">
-                    <span className="text-xl font-semibold text-gray-300"> <a href="/">WoW Comp Tool</a></span>
+                    <span className="text-xl font-semibold text-gray-300"> <a href="/">WoW Composiciones</a></span>
                   </div>
                   {session && session?.user ? (
                   <ul className="flex gap-4 text-gray-300">
-                    <li className="hover:text-white cursor-pointer">Tus composiciones</li>
+                    <li className="hover:text-white cursor-pointer">
+                        <Link
+                            href={`/comps`} >
+                            Tus composiciones
+                        </Link>
+                    </li>
                     <li className="hover:text-white cursor-pointer"> <a target="_blank" href="https://www.wowhead.com/blue-tracker">WoWHead</a> </li>
                   </ul>
                   ):(
                   <ul className="flex gap-4 text-gray-300">
-                    <li className="hover:text-white cursor-pointer">Opción1</li>
                     <li className="hover:text-white cursor-pointer"> <a target="_blank" href="https://www.wowhead.com/blue-tracker">WoWHead</a> </li>
                   </ul>
                   )}

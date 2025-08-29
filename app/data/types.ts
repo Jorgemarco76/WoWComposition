@@ -25,12 +25,20 @@ label: string;
 description: string; 
 spells: SpellRef[];
 };
+export type SpecData = {
+    name: string;
+    iconId: string;
+};
 
+export type ClassData = {
+    color: string;
+    specs: SpecData[];
+};
 export interface ExpansionData {
 key: ExpansionKey;
 name: string;
 buffs: EffectCatalog;
 debuffs: EffectCatalog;
 provides: ClassSpecMap;
-classes: Record<ClassKey, SpecKey[]>;
+classes: Record<ClassKey, ClassData>;
 }
