@@ -1,12 +1,13 @@
 import type { ExpansionData, ExpansionKey } from "@/app/data/types";
 import { mop } from "./mop";
 import { classic } from "./classic";
+import { cata } from "./cata";
 
 export const EXPANSIONS: Record<ExpansionKey, ExpansionData | undefined> = {
 classic,
 tbc: undefined,
 wotlk: undefined,
-cata: undefined,
+cata,
 mop,
 wod: undefined,
 legion: undefined,

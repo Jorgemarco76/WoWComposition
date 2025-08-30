@@ -1,15 +1,56 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import type { ExpansionData } from "@/app/data/types";
 import { Pencil, X } from "lucide-react";
 
 const MAX_GROUPS = 8;
 const GROUP_SIZE = 5;
 
-type SlotSpec = { cls: string; spec: string; displayName: string, iconId: string } | null;
+type SlotSpec = { 
+    cls: string;
+    spec: string;
+    displayName: string;
+    iconId: string;
+    color: string;
+    key?: string 
+} | null;
 
-export default function RaidPlanner({ data }: { data: ExpansionData }) {
+type TableCompoData = {
+  name: string;
+  expansion: string;
+  slots: Array< null | {
+        index: number;
+        group: number;
+        position: number;
+        cls: string;
+        spec: string;
+        displayName: string;
+      } | null>;
+};
+
+type TableSlot = NonNullable<SlotSpec> & {
+  index: number;
+  group: number;
+  position: number;
+};
+
+type SavedComp = {
+  id: number;
+  name: string;
+  expansion: string;
+  data: {
+    groups: number;
+    groupSize: number;
+    slots: TableSlot[];
+  } | null;
+} | null;
+
+
+export default function RaidPlanner(
+    { data, session, savedComp, modo = "create" }:
+    { data: ExpansionData; session: any; savedComp?: SavedComp; modo?: "create" | "edit" }) {
+
     const specs = useMemo(
     () =>
         Object.entries(data.classes).flatMap(([cls, classData]) =>
@@ -30,6 +71,32 @@ export default function RaidPlanner({ data }: { data: ExpansionData }) {
     const [isEditing, setisEditing] = useState(false);
     const [titlePlanner, setTitlePlanner] = useState(title);
 
+    useEffect(() => {
+    if (!savedComp) return;
+
+    setTitle(savedComp.name || `Composición — ${data.name}`);
+    setTitlePlanner(savedComp.name || `Composición — ${data.name}`);
+
+    const groups = savedComp.data?.groups ?? MAX_GROUPS;
+    const groupSize = savedComp.data?.groupSize ?? GROUP_SIZE;
+    const slots = groups * groupSize;
+
+    const next = Array.from<SlotSpec>({ length: slots }).fill(null);
+
+    for (const s of savedComp.data?.slots ?? []) {
+      const idx = s.index ?? s.group * groupSize + s.position;
+      if (idx < 0 || idx >= slots) continue;
+      next[idx] = {
+        cls: s.cls,
+        spec: s.spec,
+        displayName: s.displayName ?? s.spec,
+        iconId: s.iconId,
+        color: s.color,
+      };
+    }
+    setGrid(next);
+  }, [savedComp, data.name]);
+
     const startEdit = () => {
         setTitlePlanner(title);
         setisEditing(true);
@@ -47,10 +114,11 @@ export default function RaidPlanner({ data }: { data: ExpansionData }) {
         (() => Array.from({ length: MAX_GROUPS * GROUP_SIZE }, () => null)
     );
 
-    const onDragStart = (e: React.DragEvent, item: { cls: string; spec: string, iconId: string }) => {
+    const onDragStart = (e: React.DragEvent, item: { cls: string; spec: string, iconId: string, color: string }) => {
         e.dataTransfer.setData("cls", item.cls);
         e.dataTransfer.setData("spec", item.spec);
         e.dataTransfer.setData("iconId", item.iconId);
+        e.dataTransfer.setData("color", item.color)
     };
 
     const handleDrop = (e: React.DragEvent, index: number) => {
@@ -58,11 +126,12 @@ export default function RaidPlanner({ data }: { data: ExpansionData }) {
         const cls = e.dataTransfer.getData("cls");
         const spec = e.dataTransfer.getData("spec");
         const iconId = e.dataTransfer.getData("iconId");
-        if (!cls || !spec || !iconId) return;
+        const color = e.dataTransfer.getData("color");
+        if (!cls || !spec || !iconId || !color) return;
 
         setGrid((prev) => {
             const next = [...prev];
-            next[index] = { cls, spec, displayName: spec, iconId };
+            next[index] = { cls, spec, displayName: spec, iconId, color };
             return next;
         });
     };
@@ -119,11 +188,54 @@ export default function RaidPlanner({ data }: { data: ExpansionData }) {
         return { activeBuffs: buffSet, activeDebuffs: debuffSet };
     }, [grid, data.provides, BUFF_KEYS, DEBUFF_KEYS]);
 
+    const [save, setSave] = useState(false);
+
+    const compInfoData = (): TableCompoData => {
+        return {
+            name: title,
+            expansion: data.key,
+            slots: grid.map((slot, i) => {
+            if (!slot) return null;
+            return {
+                index: i,
+                group: Math.floor(i / GROUP_SIZE),
+                position: i % GROUP_SIZE,
+                cls: slot.cls,
+                spec: slot.spec,
+                displayName: slot.displayName,
+                iconId: slot.iconId,
+                color: slot.color,
+            };
+            }),
+        };
+    };
+
+    const saveComp = async () => {
+        try {
+
+            const url = modo === "edit" && savedComp?.id ? `/api/comps/${savedComp.id}` : `/api/comps`;
+
+            const method = modo === "edit" && savedComp?.id ? "PUT" : "POST";
+
+            setSave(true);
+            const compInfo = compInfoData();
+            await fetch(url, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(compInfo),
+            credentials: "include",
+            });
+        } catch (err: any) {
+            console.error(err);
+        } finally {
+            setSave(false);
+        }
+    };
     return (
         <div className="flex flex-col md:flex-row gap-6 p-4 text-white bg-gray-900 min-h-screen">
-            <div className="md:w-64 bg-gray-800 p-4 rounded-xl">
+            <div className="md:w-84 bg-gray-800 p-4 rounded-xl h-fit">
                 <h2 className="text-xl font-bold mb-4">Specs</h2>
-                <div className="grid grid-cols-1 gap-2">
+                <div className="grid grid-cols-2 gap-2 text-black">
                     {specs.map((s) => (
                         <div
                             key={`${s.cls}-${s.spec}`}
@@ -182,6 +294,17 @@ export default function RaidPlanner({ data }: { data: ExpansionData }) {
                             </button>
                         </>
                     )}
+                    {session && session?.user && (
+                    <div className="flex items-center gap-3">
+                        <button
+                            onClick={saveComp}
+                            disabled={save}
+                            className="px-3 py-2 bg-purple-700 rounded hover:bg-purple-600 text-sm disabled:opacity-60"
+                        >
+                            {save ? "Guardando..." : "Guardar composición"}
+                        </button>
+                    </div>
+                    )}
                 </div>
                 <div className="grid grid-cols-4 gap-8">
                     {Array.from({ length: MAX_GROUPS }).map((_, groupIndex) => (
@@ -200,16 +323,22 @@ export default function RaidPlanner({ data }: { data: ExpansionData }) {
                                             onDrop={(e) => handleDrop(e, globalIndex)}
                                             onDragOver={(e) => e.preventDefault()}
                                             className="w-48 h-10 flex items-center justify-start border rounded px-2 bg-gray-800 text-sm font-medium"
-                                        >
+                                            style={slot ? { backgroundColor: slot.color } : {}}
+                                            >
                                             {slot ? (
-                                                <div className="flex items-center gap-2 w-full">
-                                                    <div className="w-6 h-6 rounded bg-gray-600 grid place-items-center text-[10px]">
-                                                        {slot.cls[0]}
-                                                    </div>
+                                                <div 
+                                                className="flex items-center gap-2 w-full text-black"
+                                                >
+                                                    <img
+                                                    src={`https://wow.zamimg.com/images/wow/icons/medium/${slot.iconId}.jpg`}
+                                                    alt={slot.spec}
+                                                    className="w-6 h-6 shrink-0"
+                                                    draggable={false}
+                                                    />
                                                     {isEditing ? (
                                                         <input
                                                             autoFocus
-                                                            className="flex-1 bg-gray-900 border border-gray-700 rounded px-2 py-1"
+                                                            className="flex-1 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-white w-32"
                                                             value={editingValue}
                                                             onChange={(e) => setEditingValue(e.target.value)}
                                                             onBlur={editSlot}
@@ -233,7 +362,7 @@ export default function RaidPlanner({ data }: { data: ExpansionData }) {
                                                                 <Pencil size={14} />
                                                             </button>
                                                             <button
-                                                                className="p-1 rounded hover:bg-red-700"
+                                                                className="p-1 rounded hover:bg-gray-700"
                                                                 title="Remove"
                                                                 onClick={() => removeSpec(globalIndex)}>
                                                                 <X size={14} />
@@ -320,215 +449,3 @@ export default function RaidPlanner({ data }: { data: ExpansionData }) {
         </div>
     );
 }
-
-
-//"use client";
-
-//import { useMemo, useState } from "react";
-//import type { ExpansionData } from "@/app/data/types";
-
-//const MAX_GROUPS = 8;
-//const GROUP_SIZE = 5;
-
-//type SlotSpec = { cls: string; spec: string } | null;
-
-//export default function RaidPlanner({ data }: { data: ExpansionData }) {
-//  const specs = useMemo(
-//    () =>
-//      Object.entries(data.classes).flatMap(([cls, specList]) =>
-//        specList.map((spec) => ({ cls, spec }))
-//      ),
-//    [data.classes]
-//  );
-
-//  const BUFF_KEYS = useMemo(() => new Set(Object.keys(data.buffs)), [data.buffs]);
-//  const DEBUFF_KEYS = useMemo(
-//    () => new Set(Object.keys(data.debuffs)),
-//    [data.debuffs]
-//  );
-
-//  const [grid, setGrid] = useState<SlotSpec[]>(
-//    Array.from({ length: MAX_GROUPS * GROUP_SIZE }, () => null)
-//  );
-
-//  const onDragStart = (e: React.DragEvent, item: { cls: string; spec: string }) => {
-//    e.dataTransfer.setData("cls", item.cls);
-//    e.dataTransfer.setData("spec", item.spec);
-//  };
-
-//  const handleDrop = (e: React.DragEvent, index: number) => {
-//    e.preventDefault();
-//    const cls = e.dataTransfer.getData("cls");
-//    const spec = e.dataTransfer.getData("spec");
-//    if (!cls || !spec) return;
-
-//    setGrid((prev) => {
-//      const next = [...prev];
-//      next[index] = { cls, spec };
-//      return next;
-//    });
-//  };
-
-//  const removeSpec = (index: number) => {
-//    setGrid((prev) => {
-//      const next = [...prev];
-//      next[index] = null;
-//      return next;
-//    });
-//  };
-
-//  const { activeBuffs, activeDebuffs } = useMemo(() => {
-//    const buffSet = new Set<string>();
-//    const debuffSet = new Set<string>();
-
-//    for (const slot of grid) {
-//      if (!slot) continue;
-//      const provByClass = data.provides[slot.cls];
-//      const provided = provByClass?.[slot.spec] ?? [];
-//      for (const key of provided) {
-//        if (BUFF_KEYS.has(key)) buffSet.add(key);
-//        if (DEBUFF_KEYS.has(key)) debuffSet.add(key);
-//      }
-//    }
-//    return { activeBuffs: buffSet, activeDebuffs: debuffSet };
-//  }, [grid, data.provides, BUFF_KEYS, DEBUFF_KEYS]);
-
-//  return (
-//    <div className="flex flex-col md:flex-row gap-6 p-4 text-white bg-gray-900 min-h-screen">
-//      <div className="md:w-64 bg-gray-800 p-4 rounded-xl">
-//        <h2 className="text-xl font-bold mb-4">Specs</h2>
-//        <div className="grid grid-cols-1 gap-2">
-//          {specs.map((s) => (
-//            <div
-//              key={`${s.cls}:${s.spec}`}
-//              draggable
-//              onDragStart={(e) => onDragStart(e, s)}
-//              className="flex items-center gap-2 bg-gray-700 rounded px-2 py-1 text-sm cursor-move"
-//              title={`${s.cls} • ${s.spec}`}
-//            >
-//              <div className="w-6 h-6 rounded bg-gray-600 grid place-items-center text-[10px]">
-//                {s.cls[0]}
-//              </div>
-//              <span>{s.cls} — {s.spec}</span>
-//            </div>
-//          ))}
-//        </div>
-//      </div>
-//      <div className="flex-1">
-//        <h2 className="text-3xl font-bold mb-4">Raid Planner — {data.name}</h2>
-//        <div className="grid grid-cols-4 gap-8">
-//          {Array.from({ length: MAX_GROUPS }).map((_, groupIndex) => (
-//            <div key={groupIndex} className="flex flex-col items-center">
-//              <div className="text-lg font-semibold mb-2">
-//                Grupo {groupIndex + 1}
-//              </div>
-//              <div className="flex flex-col gap-2">
-//                {Array.from({ length: GROUP_SIZE }).map((_, slotIndex) => {
-//                  const globalIndex = groupIndex * GROUP_SIZE + slotIndex;
-//                  const slot = grid[globalIndex];
-
-//                  return (
-//                    <div
-//                      key={globalIndex}
-//                      draggable
-//                      onClick={() => removeSpec(globalIndex)}
-//                      onDrop={(e) => handleDrop(e, globalIndex)}
-//                      onDragOver={(e) => e.preventDefault()}
-//                      className="w-44 h-10 flex items-center justify-start border rounded cursor-pointer px-2 bg-gray-800 text-sm font-medium"
-//                    >
-//                      {slot ? (
-//                        <>
-//                          <div className="w-6 h-6 rounded bg-gray-600 grid place-items-center text-[10px] mr-2">
-//                            {slot.cls[0]}
-//                          </div>
-//                          {slot.cls} — {slot.spec}
-//                        </>
-//                      ) : (
-//                        <span className="text-gray-500">-</span>
-//                      )}
-//                    </div>
-//                  );
-//                })}
-//              </div>
-//            </div>
-//          ))}
-//        </div>
-//        <div
-//          id="buff-display"
-//          className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6"
-//        >
-//          <div className="bg-gray-800 rounded-lg p-4">
-//            <h3 className="text-xl font-bold mb-3 text-green-300">Buffs</h3>
-//            <div className="grid gap-2">
-//              {Object.entries(data.buffs).map(([key, info]) => {
-//                const isActive = activeBuffs.has(key);
-//                return (
-//                  <div
-//                    key={key}
-//                    className={`p-2 rounded border ${
-//                      isActive
-//                        ? "border-green-500 bg-green-900"
-//                        : "border-gray-700 bg-gray-700 text-gray-400"
-//                    }`}
-//                  >
-//                    <div className="flex items-center justify-between">
-//                      <div className="font-semibold">{info.label}</div>
-//                      <div className="text-xs opacity-80">{key}</div>
-//                    </div>
-//                    <div className="text-sm italic opacity-90">
-//                      {info.description}
-//                    </div>
-//                    {info.spells?.length > 0 && (
-//                      <ul className="flex flex-wrap gap-2 mt-2 text-xs">
-//                        {info.spells.map((s) => (
-//                          <li key={s.id} className="px-2 py-0.5 rounded bg-gray-900/40">
-//                            {s.name}
-//                          </li>
-//                        ))}
-//                      </ul>
-//                    )}
-//                  </div>
-//                );
-//              })}
-//            </div>
-//          </div>
-//          <div className="bg-gray-800 rounded-lg p-4">
-//            <h3 className="text-xl font-bold mb-3 text-red-300">Debuffs</h3>
-//            <div className="grid gap-2">
-//              {Object.entries(data.debuffs).map(([key, info]) => {
-//                const isActive = activeDebuffs.has(key);
-//                return (
-//                  <div
-//                    key={key}
-//                    className={`p-2 rounded border ${
-//                      isActive
-//                        ? "border-red-500 bg-red-900"
-//                        : "border-gray-700 bg-gray-700 text-gray-400"
-//                    }`}
-//                  >
-//                    <div className="flex items-center justify-between">
-//                      <div className="font-semibold">{info.label}</div>
-//                      <div className="text-xs opacity-80">{key}</div>
-//                    </div>
-//                    <div className="text-sm italic opacity-90">
-//                      {info.description}
-//                    </div>
-//                    {info.spells?.length > 0 && (
-//                      <ul className="flex flex-wrap gap-2 mt-2 text-xs">
-//                        {info.spells.map((s) => (
-//                          <li key={s.id} className="px-2 py-0.5 rounded bg-gray-900/40">
-//                            {s.name}
-//                          </li>
-//                        ))}
-//                      </ul>
-//                    )}
-//                  </div>
-//                );
-//              })}
-//            </div>
-//          </div>
-//        </div>
-//      </div>
-//    </div>
-//  );
-//}

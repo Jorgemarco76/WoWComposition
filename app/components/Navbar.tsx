@@ -8,7 +8,7 @@ const Navbar = async () => {
         <nav className="flex justify-between items-center px-6 py-4 bg-gray-800 shadow-md">
                 <div className="flex items-center gap-8">
                   <div className="flex items-center gap-4">
-                    <span className="text-xl font-semibold text-gray-300"> <a href="/">WoW Composiciones</a></span>
+                    <span className="text-xl font-semibold text-gray-300"> <a href="/">WoW Raid Composiciones</a></span>
                   </div>
                   {session && session?.user ? (
                   <ul className="flex gap-4 text-gray-300">

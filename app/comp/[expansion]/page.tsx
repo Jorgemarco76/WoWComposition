@@ -3,6 +3,7 @@ import RaidPlanner from "@/app/components/PlantillaRaid";
 import { notFound } from "next/navigation";
 import type { ExpansionData, ExpansionKey } from "@/app/data/types";
 import { getExpansion } from "@/app/data/expansions/index";
+import { auth } from "@/auth"; 
 
 
 function getExpansionData(key: string): ExpansionData {
@@ -16,5 +17,6 @@ export default async function Page({params}: {
 }) {
   const { expansion } = await params;
   const data = getExpansionData(expansion);
-  return <RaidPlanner data={data} />;
+  const session = await auth();
+  return <RaidPlanner data={data} session={session} />;
 }

@@ -4,7 +4,7 @@ import * as React from 'react';
 import Link from "next/link";
 import pandaria from '@/public/images/box-art-classic.png';
 import classic from '@/public/images/box-art-vanilla.png';
-import retail from '@/public/images/box-art-tww.png';
+import cata from '@/public/images/wow-cataclysm-classic.png';
 
 export default function Card() {
     const expansiones = [
@@ -22,9 +22,9 @@ export default function Card() {
     },
     {
       id: 3,
-      exp_key: 'tww',
-      imgSrc: retail.src,
-      description: 'World of Warcraft The War Within',
+      exp_key: 'cata',
+      imgSrc: cata.src,
+      description: 'World of Warcraft Cataclysm',
     }
   ];
   return(
@@ -33,7 +33,7 @@ export default function Card() {
           {expansiones.map((exp) => (
             <div
               key={exp.id}
-              className="bg-gray-800 p-6 rounded-lg shadow-lg hover:shadow-xl transition text-center"
+              className="bg-gray-800 p-6 rounded-lg shadow-lg transition text-center hover:shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
             >
               <div className="mb-4 flex items-center justify-center h-48 rounded">
                 <img
