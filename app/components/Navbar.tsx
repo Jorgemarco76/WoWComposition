@@ -1,5 +1,6 @@
 import { auth, signIn, signOut } from "@/auth";
 import Link from "next/link";
+import logo from '@/public/images/logotipowowraidcomp.png';
 
 const Navbar = async () => {
     const session = await auth()
@@ -7,9 +8,15 @@ const Navbar = async () => {
     return ( 
         <nav className="flex justify-between items-center px-6 py-4 bg-gray-800 shadow-md">
                 <div className="flex items-center gap-8">
-                  <div className="flex items-center gap-4">
-                    <span className="text-xl font-semibold text-gray-300"> <a href="/">WoW Raid Composiciones</a></span>
-                  </div>
+                    <div className="flex items-center gap-4">
+                        <img
+                        src={logo.src}
+                        className="h-10 w-10 object-contain"
+                        />
+                        <span className="text-xl font-semibold text-gray-300">
+                        <a href="/">WoW Raid-Comp</a>
+                        </span>
+                    </div>
                   {session && session?.user ? (
                   <ul className="flex gap-4 text-gray-300">
                     <li className="hover:text-white cursor-pointer">
@@ -46,7 +53,7 @@ const Navbar = async () => {
                             await signIn('github')
                             }}>
                             <button type="submit" className="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-4 py-2 rounded">
-                                LogIn
+                                Log-In
                             </button>
                         </form>
                     )}

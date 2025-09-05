@@ -98,7 +98,7 @@ export async function PUT(req: NextRequest,{ params }: { params: Params }) {
     );
 
     if (result.affectedRows === 0) {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
+      return NextResponse.json({ error: "No encontrado" }, { status: 404 });
     }
 
     return NextResponse.json({ success: true });

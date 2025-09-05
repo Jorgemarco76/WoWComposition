@@ -1,4 +1,3 @@
-// export type ExpansionKey = string;
 export type ExpansionKey =
 | "classic"
 | "tbc"

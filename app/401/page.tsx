@@ -13,10 +13,10 @@ export default function UnauthorizedPage() {
           </div>
         </div>
         <h1 className="text-6xl font-extrabold text-red-500">401</h1>
-        <h2 className="mt-2 text-2xl font-semibold">Unauthorized</h2>
+        <h2 className="mt-2 text-2xl font-semibold">No autorizado</h2>
         <p className="mt-4 text-gray-400">
-          You don’t have permission to view this page. <br />
-          Please log in to continue.    
+          No tienes permisos para ver esta página<br />
+          Inicia sesión para poder acceder.
         </p>
 
         <div className="mt-6 flex flex-col sm:flex-row gap-4 justify-center">
@@ -24,7 +24,7 @@ export default function UnauthorizedPage() {
             href="/"
             className="px-5 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition"
           >
-            Go Home
+            Inicio
           </Link>
           <Link
             href="/api/auth/signin"
